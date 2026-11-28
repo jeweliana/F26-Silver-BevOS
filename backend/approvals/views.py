@@ -109,6 +109,7 @@ def approval_list(request):
         "deal",
         "requested_by",
         "assigned_to",
+        "reviewed_by",
     ).order_by("-created_at")
 
     # Administrators can view all approvals.
@@ -127,11 +128,28 @@ def approval_list(request):
             "deal_id": approval.deal_id,
             "deal_number": approval.deal.deal_number,
             "title": approval.title,
+            "description": approval.description,
             "approval_type": approval.approval_type,
             "status": approval.status,
             "requested_by": approval.requested_by.id,
             "assigned_to": approval.assigned_to_id,
+
+            # Identify the user who actually made the decision.
+            # Pending approvals do not have an actual reviewer.
+            "reviewed_by": (
+                approval.reviewed_by.username
+                if approval.reviewed_by
+                else None
+            ),
+
+            # Include feedback provided by the reviewer.
+            "reviewer_comments": approval.reviewer_comments,
+
+            # Include creation and modification timestamps.
             "created_at": approval.created_at.isoformat(),
+            "updated_at": approval.updated_at.isoformat(),
+
+            # Include the review timestamp if a decision was made.
             "reviewed_at": (
                 approval.reviewed_at.isoformat()
                 if approval.reviewed_at
@@ -172,7 +190,7 @@ def approval_detail(request, approval_id):
         )
 
     # Administrators can review any approval request.
-    # Other users must be the aassigned reviewer.
+    # Other users must be the assigned reviewer.
     if not request.user.is_admin and approval.assigned_to_id != request.user.id:
         return JsonResponse(
             {"error": "You do not have permission to review this approval"}, 
@@ -200,13 +218,13 @@ def approval_detail(request, approval_id):
     status = data.get("status")
     comments = data.get("reviewer_comments", "")
 
-    # Only approved and rejected ar valid reiew decisions.
+    # Only approved and rejected are valid review decisions.
     if status not in (
         ApprovalRequest.Status.APPROVED,
         ApprovalRequest.Status.REJECTED,
     ):
         return JsonResponse(
-            {"error": "Status must be apprvoed or rejected"},
+            {"error": "Status must be approved or rejected"},
             status=400,
         )
 
@@ -220,32 +238,49 @@ def approval_detail(request, approval_id):
     # Use a database transaction to keep the approval update consistent.
     with transaction.atomic():
 
-        # Lock the approval record while processing the decision.
-        # This prevents two reviewers from updating it simultaneously.
-        approval = ApprovalRequest.objects.select_for_update().get(
-            pk=approval_id
-        )
+        # Lock the approval record to prevent simultaneous updates.
+        # Handle cases where the record was deleted before locking.
+        try:
+            approval = ApprovalRequest.objects.select_for_update().get(
+                pk=approval_id
+            )
+        except ApprovalRequest.DoesNotExist:
+            return JsonResponse(
+                {"error": "Approval request not found"},
+                status=404,
+            )
+
+        # Recheck permissions after locking the record.
+        # This prevents unauthorized decisions if the assigned reviewer changed after the initial permission check.
+        if (
+            not request.user.is_admin
+            and approval.assigned_to_id != request.user.id
+        ):
+            return JsonResponse(
+                {"error": "You do not have permission to review this approval"},
+                status=403,
+            )
 
         # Confirm the approval is still awaiting a decision.
         # Completed approvals cannot be approved or rejected again.
         if approval.status != ApprovalRequest.Status.PENDING:
             return JsonResponse(
                 {"error": "This approval has already been reviewed"},
-                status=400,
+                status=409,
             )
 
         # Record the decision and any comments provided by the reviewer.
         approval.status = status
         approval.reviewer_comments = comments
 
-        # Record who actually mad the decision.
+        # Record who actually made the decision.
         # This may be an administrator rather than the assigned reviewer.
         approval.reviewed_by = request.user
 
         # Record the exact time the decision was made.
         approval.reviewed_at = timezone.now()
 
-        # Savet the updated approval request to the database.
+        # Save the updated approval request to the database.
         approval.save()
 
     # Return confirmation that the decision was recorded.
