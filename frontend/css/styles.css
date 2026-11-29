@@ -734,3 +734,65 @@ textarea.deal-edit-input {
     
 }
 
+/* ========================================
+   Approval Tracking
+   ======================================== */
+
+/* Align the search field and status filter. */
+.approval-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+/* Keep the status label and dropdown together. */
+.approval-status-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Keep both approval filter controls the same height. */
+#approval-search {
+    height: 42px;
+    box-sizing: border-box;
+}
+
+/* Match the existing BevOS form controls. */
+#approval-status-filter {
+    height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #dbe2ef;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #111d35;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    min-width: 150px;
+    box-sizing: border-box;
+}
+
+/* Highlight the dropdown when focused. */
+#approval-status-filter:focus {
+    outline: 2px solid #3264b5;
+    outline-offset: 1px;
+}
+
+/* Add spacing between the approval table and details panel. */
+#approval-details-panel {
+    margin-top: 20px;
+}
+
+/* Improve readability of approval details. */
+#approval-details-content p {
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+/* Separate the review form from the approval details. */
+#approval-review-form {
+    margin-top: 24px;
+}

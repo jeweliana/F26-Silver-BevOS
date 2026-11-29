@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Approvals · Silver-BevOS</title>
+
+    <link rel="stylesheet" href="../css/styles.css" />
+
+    <!-- Shared API, authentication, and navigation scripts -->
+    <script src="../js/api.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/approvals.js" defer></script>
+    <script src="../js/protect.js" defer></script>
+    <script src="../js/app.js" defer></script>
+  </head>
+
+  <body>
+    <!-- Keep the application hidden until authentication is verified. -->
+    <div id="app" hidden>
+      <header class="topbar"></header>
+
+      <!-- Side navigation -->
+      <div id="nav_container">
+        <div class="nav_content">
+          <h1>BevOS</h1>
+          <h4>OPERATIONS</h4>
+
+          <a href="../index.html">
+            <button>
+              <img class="icon" src="../icons/dashboard.svg" />
+              Dashboard
+            </button>
+          </a>
+
+          <a href="../pages/analytics.html">
+            <button>
+              <img class="icon" src="../icons/analytics.svg" />
+              Analytics
+            </button>
+          </a>
+
+          <a href="../pages/deals.html">
+            <button>
+              <img class="icon" src="../icons/deals.svg" />
+              Deals
+            </button>
+          </a>
+
+          <a href="../pages/approvals.html" aria-current="page">
+            <button style="background-color: rgb(48, 67, 104)">
+              <img class="icon" src="../icons/approvals.svg" />
+              Approvals
+            </button>
+          </a>
+
+          <a href="../pages/admin.html" id="admin-link" hidden>
+            <button>
+              <img class="icon" src="../icons/admin.svg" />
+              Administration
+            </button>
+          </a>
+
+          <a href="#" data-auth-link="logout" hidden>
+            <button>
+              <img class="icon" src="../icons/log-in.svg" />
+              Logout
+            </button>
+          </a>
+        </div>
+      </div>
+
+      <main class="container">
+
+        <!-- Page introduction -->
+        <section class="hero">
+          <h1>Approval Tracking</h1>
+          <p class="muted">
+            Create, review, and track beverage packaging approval requests.
+          </p>
+        </section>
+
+        <!-- Approval request listing -->
+        <section class="card">
+          <div class="deals-heading">
+            <h2>All Approvals</h2>
+
+            <div class="deals-create-actions">
+              <button type="button" id="new-approval-btn">
+                <span aria-hidden="true">+</span> New Approval Request
+              </button>
+            </div>
+          </div>
+
+          <!-- Search and filter approval requests -->
+          <div class="approval-filters">
+            <input
+              type="search"
+              id="approval-search"
+              placeholder="Search approvals..."
+              aria-label="Search approvals"
+            />
+            <div class="approval-status-control">
+              <label for="approval-status-filter">Status:</label>
+
+              <select id="approval-status-filter">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+            <p id="approvals-status" class="muted" role="status">
+              Loading approvals...
+            </p>
+
+          <!-- Approval records populated by JavaScript -->
+          <div class="deals-table-wrapper">
+            <table class="deals-table">
+              <thead>
+                <tr>
+                  <th>Deal Number</th>
+                  <th>Title</th>
+                  <th>Approval Type</th>
+                  <th>Assigned Reviewer</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="approvals-table-body">
+                <tr>
+                  <td colspan="6">Loading approvals...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Create a new approval request -->
+        <section
+          id="new-approval-panel"
+          class="card creation-panel"
+          hidden
+        >
+          <h2>Create Approval Request</h2>
+
+          <p class="muted">
+            Submit an approval request for an existing deal.
+          </p>
+
+          <form id="new-approval-form" class="creation-form">
+
+            <label>
+              Deal *
+              <select name="deal_id" id="approval-deal" required>
+                <option value="">Select deal</option>
+              </select>
+            </label>
+
+            <label>
+              Assigned Reviewer *
+              <select name="assigned_to" id="approval-reviewer" required>
+                <option value="">Select reviewer</option>
+              </select>
+            </label>
+
+            <label>
+              Approval Title *
+              <input
+                name="title"
+                required
+                maxlength="255"
+                placeholder="Artwork Approval"
+              />
+            </label>
+
+            <label>
+              Approval Type *
+              <select name="approval_type" required>
+                <option value="">Select approval type</option>
+                <option value="artwork">Artwork</option>
+                <option value="purchase_order">Purchase Order</option>
+                <option value="production">Production</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+
+            <label class="form-full">
+              Description
+              <textarea
+                name="description"
+                rows="4"
+                placeholder="Describe what requires approval."
+              ></textarea>
+            </label>
+
+            <div class="form-buttons">
+              <button type="submit">Submit Request</button>
+
+              <button
+                type="button"
+                id="cancel-new-approval"
+                class="secondary-action"
+              >
+                Cancel
+              </button>
+            </div>
+
+            <p
+              id="approval-form-message"
+              class="form-full"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+        </section>
+
+        <!-- Selected approval request details -->
+        <section id="approval-details-panel" class="card" hidden>
+          <div class="row deal-details-header">
+            <h2>Approval Details</h2>
+
+            <div class="deal-details-actions">
+              <button type="button" id="close-approval-details">
+                Close
+              </button>
+            </div>
+          </div>
+
+          <!-- Request information populated by JavaScript -->
+          <div id="approval-details-content"></div>
+
+          <!-- Only displayed to authorized reviewers for pending requests -->
+          <form id="approval-review-form" class="creation-form" hidden>
+            <label class="form-full">
+              Reviewer Comments
+              <textarea
+                name="reviewer_comments"
+                rows="4"
+                placeholder="Enter comments about your decision."
+              ></textarea>
+            </label>
+
+            <div class="form-buttons">
+              <button type="button" id="approve-request-btn">
+                Approve
+              </button>
+
+              <button
+                type="button"
+                id="reject-request-btn"
+                class="secondary-action"
+              >
+                Reject
+              </button>
+            </div>
+
+            <p
+              id="review-form-message"
+              class="form-full"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+        </section>
+
+      </main>
+    </div>
+  </body>
+</html>
