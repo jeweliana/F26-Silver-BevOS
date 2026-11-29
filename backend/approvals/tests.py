@@ -439,3 +439,33 @@ class ApprovalRequestTests(TestCase):
         self.assertIsNone(self.approval.reviewed_by)
         self.assertIsNone(self.approval.reviewed_at)
         self.assertEqual(self.approval.reviewer_comments, "")
+
+    def test_reviewer_list_excludes_inactive_users(self):
+        # Create an inactive account in the temporary test database.
+        inactive_user = get_user_model().objects.create_user(
+            username="inactive-reviewer",
+            email="inactive@example.com",
+            is_active=False,
+        )
+
+        # Request the reviewer list as a regular authenticated user.
+        self.client.force_login(self.requester)
+        response = self.client.get(
+            reverse("approvals:approval-reviewers")
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        reviewers = response.json()["reviewers"]
+        reviewer_ids = [reviewer["id"] for reviewer in reviewers]
+
+        # Verify active users are included and inactive users are excluded.
+        self.assertIn(self.reviewer.pk, reviewer_ids)
+        self.assertNotIn(inactive_user.pk, reviewer_ids)
+
+        # Verify that only the intended user information is exposed.
+        for reviewer in reviewers:
+            self.assertEqual(
+                set(reviewer.keys()),
+                {"id", "username", "full_name"},
+            )

@@ -25,7 +25,7 @@ const API = (() => {
     const payload = res.status === 204 ? null : await res.json().catch(() => null);
 
     if (!res.ok) {
-      const detail = payload && (payload.detail || payload.non_field_errors?.[0]);
+      const detail = payload && (payload.detail || payload.error || payload.non_field_errors?.[0]);
       throw new Error(detail || `Request failed (${res.status})`);
     }
     return payload;

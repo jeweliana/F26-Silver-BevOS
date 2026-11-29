@@ -293,3 +293,35 @@ def approval_detail(request, approval_id):
             "message": "Approval decision recorded successfully",
         }
     )
+
+@login_required
+def approval_reviewers(request):
+    """
+    Return active users who can be assigned to approval requests.
+
+    Only basic identificationi fields are returned to protect private account information.
+    """
+
+    # Only allow requests that retrieve reviewer information.
+    if request.method != "GET":
+        return JsonResponse(
+            {"error": "Method not allowed"},
+            status=405,
+        )
+
+    # Retrieve active users in alphabetical order.
+    reviewers = get_user_model().objects.filter(
+        is_active=True
+    ).order_by("username")
+
+    # Return only the fields needed for the reviewer dropdown.
+    data = [
+        {
+            "id": reviewer.id,
+            "username": reviewer.username,
+            "full_name": reviewer.full_name,
+        }
+        for reviewer in reviewers
+    ]
+
+    return JsonResponse({"reviewers": data})
