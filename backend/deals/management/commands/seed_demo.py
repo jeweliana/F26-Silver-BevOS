@@ -90,8 +90,12 @@ class Command(BaseCommand):
         for username, full_name, email, role in USERS:
             user, made = User.objects.get_or_create(
                 username=username,
-                defaults={"email": email, "is_staff": role == "admin",
-                          "is_superuser": role == "admin"},
+                defaults={
+                    "email": email,
+                    "role": role,
+                    "is_staff": role == "admin",
+                    "is_superuser": role == "admin",
+                },
             )
             user.set_password("12345678")
             user.save()
