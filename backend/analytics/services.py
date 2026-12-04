@@ -70,3 +70,24 @@ def summary(*, today: Optional[date] = None, window_dats: int = 30) -> dict:
             SupplierInvoice.objects.exclude(status=SUPPLIER_INVOICE_PAID)  
         ),
     }
+
+def deals_detail_by_status() -> dict:
+    """
+    Group deals by status with each deal's total customer quote value
+    
+    Returns:
+        dict: Status name -> list of {deal,number, value}
+    """
+    deals = (
+        Deal.objects.select_related("status")
+        .annotate(value=Sum("customer_quotes__total_amount"))
+        .order_by("status__sort_order", "deal_number")
+    )
+    result: dict = {}
+    for deal in deals:
+        result.setdefault(deal.status.status_name, []).append({
+            "deal": deal.deal_name,
+            "number": deal.deal_number,
+            "value": float(deal.value or 0),
+        })
+    return result
