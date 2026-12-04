@@ -105,7 +105,7 @@ function displayAuthMessage() {
 
     if (message === "unauthorized") {
         messageEl.textContent =
-            "Please log in to access this page.";
+            "Please log in to access this site.";
 
         messageEl.className = "auth-warning";
         messageEl.hidden = false;
