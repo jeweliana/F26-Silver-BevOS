@@ -528,6 +528,37 @@ def deal_create(request):
 
 @login_required
 @require_http_methods(["POST"])
+def specification_create(request: HttpRequest, deal_id: int) -> JsonResponse:
+    """Create a specification for the selected deal (Lab 2 section 3.5.1.4)."""
+    deal = get_object_or_404(Deal, pk=deal_id)
+    try:
+        data = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"detail": "Invalid JSON."}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({"detail": "Expected specification information."}, status=400)
+
+    fields = ("item_type", "spec_name", "spec_value", "unit", "notes")
+    values = {}
+    for field in fields:
+        value = data.get(field, "")
+        if not isinstance(value, str):
+            return JsonResponse({"detail": "Specification fields must contain text."}, status=400)
+        values[field] = value.strip()
+    if not values["spec_name"]:
+        return JsonResponse({"detail": "Specification name is required."}, status=400)
+
+    specification = Specification(deal=deal, **values)
+    try:
+        specification.full_clean()
+        specification.save()
+    except ValidationError as error:
+        return JsonResponse({"detail": "; ".join(error.messages)}, status=400)
+    return JsonResponse({"message": "Specification created.", "id": specification.pk}, status=201)
+
+
+@login_required
+@require_http_methods(["POST"])
 def packaging_requirement_create(request: HttpRequest, deal_id: int) -> JsonResponse:
     """Add a validated packaging requirement to an existing deal."""
     deal = get_object_or_404(Deal, pk=deal_id)
