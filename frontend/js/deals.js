@@ -31,7 +31,8 @@ function formatValue(value, column) {
         return `${(value / 1024).toFixed(1)} KB`;
     }
 
-    if (column === "uploaded_at") {
+    if (["uploaded_at", "created_at", "updated_at", "changed_at", "performed_at"].includes(column)
+        && typeof value === "string") {
         const date = new Date(value);
 
         if (!Number.isNaN(date.getTime())) {
@@ -426,8 +427,8 @@ function addDealInformation(container, deal) {
         ["Status", deal.status, true, "status"],
         ["Target Date", deal.target_date, true, "date"],
         ["Created By", deal.created_by, false],
-        ["Created At", deal.created_at, false],
-        ["Last Updated", deal.updated_at, false],
+        ["Created At", deal.created_at, false, "created_at"],
+        ["Last Updated", deal.updated_at, false, "updated_at"],
         ["Notes", deal.notes, true, "textarea"]
     ];
 
@@ -505,7 +506,7 @@ function addDealInformation(container, deal) {
             cell.appendChild(input);
 
         } else {
-            cell.textContent = formatValue(value);
+            cell.textContent = formatValue(value, type);
         }
 
         row.appendChild(cell);
