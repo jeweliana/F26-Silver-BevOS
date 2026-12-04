@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Security · Silver-BevOS</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+    <script src="../js/api.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/protect.js" defer></script>
+    <script src="../js/app.js" defer></script>
+    <script src="../js/security.js" defer></script>
+  </head>
+  <body>
+    <div id="app" hidden>
+      <div id="nav_container">
+        <div class="nav_content">
+          <h1>BevOS</h1>
+          <h4>OPERATIONS</h4>
+
+          <a href="../index.html"
+            ><button>
+              <img class="icon" src="../icons/dashboard.svg" /> Dashboard
+            </button></a
+          >
+          <a href="../pages/analytics.html"
+            ><button >
+              <img class="icon" src="../icons/analytics.svg" />Analytics
+            </button></a
+          >
+          <a href="../pages/deals.html"
+            ><button>
+              <img class="icon" src="../icons/deals.svg" />Deals
+            </button></a
+          >
+          <a href="../pages/approvals.html">
+            <button>
+              <img class="icon" src="../icons/approvals.svg" alt="" />Approvals
+            </button>
+          </a>
+          <a href="../pages/admin.html" id="admin-link" hidden>
+            <button>
+              <img class="icon" src="../icons/admin.svg" />
+              Administration
+            </button>
+          </a>
+          <a href="security.html">
+            <button style="background-color: rgb(48, 67, 104)">
+              <img class="icon" src="../icons/security.svg" alt="" />Security
+            </button>
+          </a>
+          <a href="#" data-auth-link="logout" hidden
+            ><button>
+              <img class="icon" src="../icons/log-in.svg" />Logout
+            </button></a
+          >
+        </div>
+      </div>
+
+    <main class="container login-page">
+      <div class="login-card">
+        <div class="login-header">
+          <div id="auth-message" hidden></div>
+          <div class="login-icon"><i class="ti ti-lock"></i></div>
+          <h1>Security</h1>
+          <p class="muted">Change your password</p>
+        </div>
+        <form id="password-change-form" class="stack">
+          <label
+            >Current password
+            <input
+              name="current_password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+          <label
+            >New password
+            <input
+              name="new_password"
+              type="password"
+              autocomplete="new-password"
+              required
+            />
+          </label>
+            <label
+                >Confirm new password
+                <input
+                name="confirm_new_password"
+                type="password"
+                autocomplete="new-password"
+                required
+                />
+          </label>
+          <button type="submit">Change password</button>
+          <p id="login-error" class="error" role="alert" hidden></p>
+        </form>
+      </div>
+  </body>
+</html>

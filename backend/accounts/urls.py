@@ -11,4 +11,9 @@ urlpatterns = [
         views.admin_user_detail_view,
         name="admin-user-detail",
     ),
+    path(
+    "password/change/",
+    views.change_password_view,
+    name="auth-password-change",
+),
 ]

@@ -1,6 +1,8 @@
 import json
 
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
@@ -297,4 +299,48 @@ def admin_user_detail_view(request, user_id):
 
     return JsonResponse({
         "detail": f"Account '{username}' deleted successfully."
+    })
+
+@require_POST
+def change_password_view(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"detail": "Authentication required."},
+            status=401
+        )
+
+    data = parse_json_body(request)
+
+    if data is None:
+        return JsonResponse({"detail": "Invalid JSON."}, status=400)
+
+    current_password = data.get("current_password", "")
+    new_password = data.get("new_password", "")
+    confirm_new_password = data.get("confirm_new_password", "")
+
+    if not all([current_password, new_password, confirm_new_password]):
+        return JsonResponse(
+            {"detail": "All password fields are required."},
+            status=400
+        )
+
+    if not request.user.check_password(current_password):
+        return JsonResponse(
+            {"detail": "Current password is incorrect."},
+            status=400
+        )
+
+    if new_password != confirm_new_password:
+        return JsonResponse(
+            {"detail": "New passwords do not match."},
+            status=400
+        )
+
+    request.user.set_password(new_password)
+    request.user.save()
+
+    update_session_auth_hash(request, request.user)
+
+    return JsonResponse({
+        "detail": "Password changed successfully."
     })

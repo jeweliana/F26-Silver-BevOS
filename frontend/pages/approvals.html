@@ -60,6 +60,11 @@
               Administration
             </button>
           </a>
+          <a href="../pages/security.html">
+            <button>
+              <img class="icon" src="../icons/security.svg" alt="" />Security
+            </button>
+          </a>
 
           <a href="#" data-auth-link="logout" hidden>
             <button>
@@ -71,7 +76,6 @@
       </div>
 
       <main class="container">
-
         <!-- Page introduction -->
         <section class="hero">
           <h1>Approval Tracking</h1>
@@ -111,9 +115,9 @@
               </select>
             </div>
           </div>
-            <p id="approvals-status" class="muted" role="status">
-              Loading approvals...
-            </p>
+          <p id="approvals-status" class="muted" role="status">
+            Loading approvals...
+          </p>
 
           <!-- Approval records populated by JavaScript -->
           <div class="deals-table-wrapper">
@@ -139,19 +143,12 @@
         </section>
 
         <!-- Create a new approval request -->
-        <section
-          id="new-approval-panel"
-          class="card creation-panel"
-          hidden
-        >
+        <section id="new-approval-panel" class="card creation-panel" hidden>
           <h2>Create Approval Request</h2>
 
-          <p class="muted">
-            Submit an approval request for an existing deal.
-          </p>
+          <p class="muted">Submit an approval request for an existing deal.</p>
 
           <form id="new-approval-form" class="creation-form">
-
             <label>
               Deal *
               <select name="deal_id" id="approval-deal" required>
@@ -223,9 +220,7 @@
             <h2>Approval Details</h2>
 
             <div class="deal-details-actions">
-              <button type="button" id="close-approval-details">
-                Close
-              </button>
+              <button type="button" id="close-approval-details">Close</button>
             </div>
           </div>
 
@@ -244,9 +239,7 @@
             </label>
 
             <div class="form-buttons">
-              <button type="button" id="approve-request-btn">
-                Approve
-              </button>
+              <button type="button" id="approve-request-btn">Approve</button>
 
               <button
                 type="button"
@@ -265,7 +258,6 @@
             ></p>
           </form>
         </section>
-
       </main>
     </div>
   </body>
