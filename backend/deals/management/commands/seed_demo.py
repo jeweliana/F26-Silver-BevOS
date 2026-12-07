@@ -78,6 +78,56 @@ DEALS = [
      "NPC-PO-2026-003", "Supplier PO Received", date(2026, 10, 25),
      "SI-CCC-3003", "Supplier Invoice Paid",
      "commonwealth-invoice.pdf"),
+     ("2026-004", "Harbor Foods Label Update", 0, "Draft", date(2026, 12, 12),
+     "carton", "Printed folding carton with new label art", 6000,
+     "Print finish", "Matte lamination", "",
+     "CQ-2026-004", Decimal("7400.00"), "Quote Draft",
+     "HF-PO-4402", "Customer PO Open",
+     "CI-2026-004", "Customer Invoice Draft",
+     "ACW-Q-6104", Decimal("4200.00"), "Quote Sent",
+     "NPC-PO-2026-004", "Supplier PO Requested", date(2026, 12, 1),
+     "SI-ACW-3004", "Supplier Invoice Received",
+     "harbor-label-update.pdf"),
+     ("2026-005", "Greenfield Can Line Expansion", 1, "In Progress", date(2026, 12, 18),
+     "can", "Aluminum can, 500 mL, printed", 20000,
+     "Nominal capacity", "500", "mL",
+     "CQ-2026-005", Decimal("22800.00"), "Quote Sent",
+     "GB-PO-7713", "Customer PO Confirmed",
+     "CI-2026-005", "Customer Invoice Issued",
+     "BRP-Q-6105", Decimal("13500.00"), "Quote Accepted",
+     "NPC-PO-2026-005", "Supplier PO Ordered", date(2026, 12, 2),
+     "SI-BRP-3005", "Supplier Invoice Approved",
+     "greenfield-canline.pdf"),
+     ("2026-006", "Summit Nutrition Pouch Redesign", 2, "Draft", date(2026, 12, 20),
+     "tray", "Stand-up resealable pouch", 10000,
+     "Pack configuration", "250 g resealable pouch", "",
+     "CQ-2026-006", Decimal("9800.00"), "Quote Draft",
+     "SN-PO-1199", "Customer PO Open",
+     "CI-2026-006", "Customer Invoice Draft",
+     "CCC-Q-6106", Decimal("6100.00"), "Quote Sent",
+     "NPC-PO-2026-006", "Supplier PO Requested", date(2026, 12, 3),
+     "SI-CCC-3006", "Supplier Invoice Received",
+     "summit-pouch-redesign.pdf"),
+     ("2026-007", "Harbor Foods Shrink Sleeve", 0, "In Progress", date(2026, 12, 15),
+     "can", "Shrink sleeve label for can", 18000,
+     "Sleeve height", "120", "mm",
+     "CQ-2026-007", Decimal("16400.00"), "Quote Sent",
+     "HF-PO-4403", "Customer PO Confirmed",
+     "CI-2026-007", "Customer Invoice Issued",
+     "ACW-Q-6107", Decimal("9800.00"), "Quote Accepted",
+     "NPC-PO-2026-007", "Supplier PO Ordered", date(2026, 12, 4),
+     "SI-ACW-3007", "Supplier Invoice Approved",
+     "harbor-shrink-sleeve.pdf"),
+     ("2026-008", "Greenfield Bottle Program", 1, "Cancelled", date(2026, 11, 15),
+     "tray", "Bottle multipack tray", 7000,
+     "Pack configuration", "12 x 500 mL bottles", "",
+     "CQ-2026-008", Decimal("8600.00"), "Quote Draft",
+     "GB-PO-7714", "Customer PO Open",
+     "CI-2026-008", "Customer Invoice Draft",
+     "BRP-Q-6108", Decimal("5200.00"), "Quote Sent",
+     "NPC-PO-2026-008", "Supplier PO Requested", date(2026, 11, 20),
+     "SI-BRP-3008", "Supplier Invoice Received",
+     "greenfield-bottle-program.pdf"),
 ]
 
 
@@ -125,8 +175,8 @@ class Command(BaseCommand):
                 )
                 statuses[label] = obj
 
-        clients = list(Client.objects.all())
-        suppliers = list(Supplier.objects.all())
+        clients = [Client.objects.get(client_name=row[0]) for row in CLIENTS] 
+        suppliers = [Supplier.objects.get(supplier_name=row[0]) for row in SUPPLIERS]
 
         for row in DEALS:
             (number, title, ci, status_label, target, item_type, spec_text, qty,

@@ -796,3 +796,43 @@ textarea.deal-edit-input {
 #approval-review-form {
     margin-top: 24px;
 }
+
+/* Analytics status chart */
+.chart-card {
+    background: var(--panel, #fff);
+    border: 1px solid var(--border, #e2e5ea);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-top: 0.75rem;
+}
+.chart-head {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+.chart-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border, #cfd4dc);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.chart-toggle button {
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--muted, #667085);
+}
+.chart-toggle button.active {
+    background: #1f3a66;
+    color: #fff
+}
+.chart-wrap {
+    position: relative;
+    height:  320px;
+}
+.chart-hint {
+    margin-top: 0.75rem;
+    font-size: 12px;
+}

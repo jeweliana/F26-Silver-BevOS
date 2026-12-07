@@ -22,3 +22,13 @@ def summary(request: HttpRequest) -> JsonResponse:
         data[key] = float(data[key])
 
     return JsonResponse(data)
+
+@require_GET
+def deals_by_status_detail(request: HttpRequest) -> JsonResponse:
+    """
+    Get /api/analytics/deals-by-status/
+    
+    Deals grouped by status with each deal's customer quote value,
+    for the analytics chart
+    """
+    return JsonResponse({"results": services.deals_detail_by_status()})
