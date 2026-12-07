@@ -31,7 +31,8 @@ function formatValue(value, column) {
         return `${(value / 1024).toFixed(1)} KB`;
     }
 
-    if (column === "uploaded_at") {
+    if (["uploaded_at", "created_at", "updated_at", "changed_at", "performed_at"].includes(column)
+        && typeof value === "string") {
         const date = new Date(value);
 
         if (!Number.isNaN(date.getTime())) {
@@ -377,6 +378,8 @@ function renderDealDetails(deal) {
             addDealInformation(panel, deal);
         } else if (section.id === "packaging") {
             addPackagingRequirements(panel, deal);
+        } else if (section.id === "specifications") {
+            addSpecifications(panel, deal);
         } else if (section.id === "customer-pos") {
             addCustomerOrders(panel, deal);
         } else {
@@ -426,8 +429,8 @@ function addDealInformation(container, deal) {
         ["Status", deal.status, true, "status"],
         ["Target Date", deal.target_date, true, "date"],
         ["Created By", deal.created_by, false],
-        ["Created At", deal.created_at, false],
-        ["Last Updated", deal.updated_at, false],
+        ["Created At", deal.created_at, false, "created_at"],
+        ["Last Updated", deal.updated_at, false, "updated_at"],
         ["Notes", deal.notes, true, "textarea"]
     ];
 
@@ -505,7 +508,7 @@ function addDealInformation(container, deal) {
             cell.appendChild(input);
 
         } else {
-            cell.textContent = formatValue(value);
+            cell.textContent = formatValue(value, type);
         }
 
         row.appendChild(cell);
@@ -630,6 +633,89 @@ function addCollectionTable(container, records) {
     container.appendChild(wrapper);
 }
 
+
+function addSpecifications(panel, deal) {
+    const heading = createElement("div", "order-heading");
+    heading.appendChild(createElement("h3", null, "Specifications"));
+    const addButton = createElement("button", null, "+ Add Specification");
+    addButton.type = "button";
+    heading.appendChild(addButton);
+    panel.appendChild(heading);
+
+    const form = document.createElement("form");
+    form.className = "order-form";
+    form.hidden = true;
+    form.innerHTML = `
+        <label>Item Type *
+            <select name="item_type" required>
+                <option value="">Select packaging type</option>
+                <option value="can">Can</option>
+                <option value="end">End</option>
+                <option value="carton">Carton</option>
+                <option value="tray">Tray</option>
+            </select>
+        </label>
+        <label>Specification Name *
+            <input name="spec_name" required maxlength="200" placeholder="e.g. Outside dimensions">
+        </label>
+        <label class="order-wide">Specification Value
+            <textarea name="spec_value" rows="2" placeholder="e.g. 400 x 300 x 250"></textarea>
+        </label>
+        <label>Unit<input name="unit" maxlength="50" placeholder="e.g. mm"></label>
+        <label class="order-wide">Notes<textarea name="notes" rows="2"></textarea></label>
+        <div class="order-actions">
+            <button type="submit">Save Specification</button>
+            <button type="button" class="specification-cancel">Cancel</button>
+        </div>
+        <p class="order-feedback" role="status" aria-live="polite"></p>
+    `;
+    panel.appendChild(form);
+    const feedback = form.querySelector(".order-feedback");
+    const submit = form.querySelector('[type="submit"]');
+    const cancel = form.querySelector(".specification-cancel");
+    addButton.addEventListener("click", () => {
+        form.hidden = false;
+        form.elements.item_type.focus();
+    });
+    cancel.addEventListener("click", () => {
+        form.reset();
+        feedback.textContent = "";
+        form.hidden = true;
+    });
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        const values = Object.fromEntries(new FormData(form).entries());
+        values.spec_name = values.spec_name.trim();
+        if (!values.spec_name) {
+            feedback.textContent = "Specification name is required.";
+            form.elements.spec_name.focus();
+            return;
+        }
+        submit.disabled = true;
+        cancel.disabled = true;
+        feedback.textContent = "Saving specification...";
+        try {
+            await API.post(`/deals/${deal.id}/specifications/`, values);
+            // Keep save errors separate from reload errors so a saved record is not resubmitted.
+        } catch (error) {
+            feedback.textContent = "Could not save specification: " + error.message;
+            submit.disabled = false;
+            cancel.disabled = false;
+            return;
+        }
+        form.reset();
+        try {
+            await refreshDealKeepingTab(deal.id, "specifications");
+        } catch (error) {
+            feedback.textContent = "Specification saved, but the list could not reload. Refresh the page to see it.";
+        } finally {
+            submit.disabled = false;
+            cancel.disabled = false;
+        }
+    });
+    addCollectionTable(panel, deal.specifications ?? []);
+}
 
 function addPackagingRequirements(panel, deal) {
     const heading = createElement("div", "order-heading");
