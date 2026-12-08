@@ -8,7 +8,7 @@ from .models import *
 from django.views.decorators.http import require_http_methods
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.core.exceptions import ValidationError
 
 def _int(value: str | None) -> int | None:
@@ -281,11 +281,17 @@ def client_list(request: HttpRequest) -> JsonResponse:
     return JsonResponse({"count": len(results), "results": results})
 
 
+@login_required
 @require_http_methods(["PATCH"])
+@transaction.atomic
 def deal_update(request: HttpRequest, deal_id: int) -> JsonResponse:
     try:
         data = json.loads(request.body)
-        deal = Deal.objects.get(pk=deal_id)
+        if not isinstance(data, dict):
+            return JsonResponse({"detail": "Expected deal information."}, status=400)
+        # Serialize status changes so concurrent edits preserve an accurate history.
+        deal = Deal.objects.select_for_update().get(pk=deal_id)
+        previous_status_id = deal.status_id
 
         deal_name = data.get("deal_name")
         client_id = _int(data.get("client"))
@@ -298,7 +304,7 @@ def deal_update(request: HttpRequest, deal_id: int) -> JsonResponse:
             )
 
         client = Client.objects.get(pk=client_id)
-        status = Status.objects.get(pk=status_id)
+        status = Status.objects.get(pk=status_id, category="deal", is_active=True)
 
         deal.deal_name = deal_name
         deal.client = client
@@ -311,7 +317,13 @@ def deal_update(request: HttpRequest, deal_id: int) -> JsonResponse:
         if "notes" in data:
             deal.notes = data["notes"]
 
+        deal.full_clean()
         deal.save()
+        if previous_status_id != deal.status_id:
+            StatusHistory.objects.create(
+                deal=deal, status=status, changed_by=request.user,
+                notes=f"Status changed to {status.status_name}",
+            )
 
         return JsonResponse({
             "message": "Deal updated successfully.",
@@ -326,6 +338,9 @@ def deal_update(request: HttpRequest, deal_id: int) -> JsonResponse:
             {"detail": "Selected customer or status does not exist."},
             status=400,
         )
+
+    except ValidationError as error:
+        return JsonResponse({"detail": "; ".join(error.messages)}, status=400)
 
     except json.JSONDecodeError:
         return JsonResponse({"detail": "Invalid JSON."}, status=400)
@@ -514,7 +529,12 @@ def deal_create(request):
 
     try:
         deal.full_clean()
-        deal.save()
+        # Reuse the atomic service so creation and opening history save together.
+        deal = services.create_deal(
+            client=deal.client, status=deal.status, created_by=request.user,
+            deal_name=deal.deal_name, deal_number=deal.deal_number,
+            target_date=deal.target_date, notes=deal.notes,
+        )
     except ValidationError as error:
         return JsonResponse({"detail": "; ".join(error.messages)}, status=400)
     except IntegrityError:
